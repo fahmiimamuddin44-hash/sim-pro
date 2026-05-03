@@ -122,7 +122,7 @@ include 'views/layout/sidebar.php';
                       <td><span class="badge badge-info"><?= $row['nama_kategori']; ?></span></td>
                       <td><?= $row['nama_barang']; ?></td>
                       <td><?= $row['satuan']; ?></td>
-                      <td><span class="text-danger"><b><?= $row['stok_min']; ?></b></span></td>
+                      <td><span class="text-danger"><b><?= $row['stok_min']; ?> <?= $row['satuan']; ?></b></span></td>
                       <td class="text-center">
                         <button class="btn btn-warning btn-sm" data-toggle="modal" data-target="#modalEdit<?= $row['id_barang']; ?>">
                           <i class="fas fa-edit"></i>

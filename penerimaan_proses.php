@@ -120,19 +120,44 @@ include 'views/layout/sidebar.php';
                                 $sql_dtl = "SELECT d.*, b.nama_barang, b.satuan FROM tbl_po_detail d JOIN tbl_barang b ON d.id_bahan_baku = b.id_barang WHERE d.id_po = '$id_po'";
                                 $res_dtl = mysqli_query($conn, $sql_dtl);
                                 while($dt = mysqli_fetch_assoc($res_dtl)) {
+                                    
+                                    // ==========================================
+                                    // LOGIKA KONVERSI PINTAR UNTUK TAMPILAN QTY DIPESAN
+                                    // ==========================================
+                                    $qty_tampil = floatval($dt['qty_pesan']);
+                                    $satuan_tampil = $dt['satuan'];
+                                    $satuan_lower = strtolower(trim($satuan_tampil)); 
+
+                                    // Konversi Gram ke Kg
+                                    if (($satuan_lower == 'gram' || $satuan_lower == 'gr' || $satuan_lower == 'g') && $qty_tampil >= 1000) {
+                                        $qty_tampil = $qty_tampil / 1000;
+                                        $satuan_tampil = 'Kg';
+                                    } 
+                                    // Konversi Ml ke Liter
+                                    elseif (($satuan_lower == 'ml' || $satuan_lower == 'milliliter') && $qty_tampil >= 1000) {
+                                        $qty_tampil = $qty_tampil / 1000;
+                                        $satuan_tampil = 'Liter';
+                                    }
+                                    // ==========================================
                                 ?>
                                 <tr>
                                     <td class="align-middle">
                                         <b><?= $dt['nama_barang']; ?></b>
                                         <input type="hidden" name="id_bahan_baku[]" value="<?= $dt['id_bahan_baku']; ?>">
                                     </td>
-                                    <td class="align-middle text-center text-bold"><?= floatval($dt['qty_pesan']) . " " . $dt['satuan']; ?></td>
+                                    
+                                    <td class="align-middle text-center text-bold text-primary">
+                                        <?= $qty_tampil . " " . $satuan_tampil; ?>
+                                    </td>
+                                    
                                     <td>
-                                        <div class="input-group input-group-sm">
-                                            <input type="number" step="0.01" name="qty_masuk[]" class="form-control text-center" value="<?= floatval($dt['qty_pesan']); ?>" required>
+                                        <div class="input-group input-group-sm mb-1">
+                                            <input type="number" step="0.01" name="qty_masuk[]" class="form-control text-center text-bold" value="<?= floatval($dt['qty_pesan']); ?>" required>
                                             <div class="input-group-append"><span class="input-group-text"><?= $dt['satuan']; ?></span></div>
                                         </div>
+                                        <small class="text-muted d-block text-center">Masukkan dalam satuan <b><?= $dt['satuan']; ?></b></small>
                                     </td>
+                                    
                                     <td>
                                         <input type="date" name="expired_date[]" class="form-control form-control-sm border-danger" required>
                                         <small class="text-danger">*Wajib diisi</small>

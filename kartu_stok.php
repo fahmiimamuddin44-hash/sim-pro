@@ -2,6 +2,29 @@
 session_start();
 require_once 'config/database.php';
 
+// ==========================================
+// FUNGSI BANTUAN: KONVERSI PINTAR
+// ==========================================
+function konversiPintar($qty, $satuan) {
+    $qty_tampil = floatval($qty);
+    $satuan_tampil = $satuan;
+    $satuan_lower = strtolower(trim($satuan_tampil)); 
+
+    // Konversi Gram ke Kg
+    if (($satuan_lower == 'gram' || $satuan_lower == 'gr' || $satuan_lower == 'g') && $qty_tampil >= 1000) {
+        $qty_tampil = $qty_tampil / 1000;
+        $satuan_tampil = 'Kg';
+    } 
+    // Konversi Ml ke Liter
+    elseif (($satuan_lower == 'ml' || $satuan_lower == 'milliliter') && $qty_tampil >= 1000) {
+        $qty_tampil = $qty_tampil / 1000;
+        $satuan_tampil = 'Liter';
+    }
+
+    return ['qty' => $qty_tampil, 'satuan' => $satuan_tampil];
+}
+// ==========================================
+
 // Ambil filter kategori dan ID barang dari URL (GET)
 $id_kategori_filter = isset($_GET['id_kategori']) ? mysqli_real_escape_string($conn, $_GET['id_kategori']) : '';
 $id_barang_pilih = isset($_GET['id_barang']) ? mysqli_real_escape_string($conn, $_GET['id_barang']) : '';
@@ -78,13 +101,15 @@ include 'views/layout/sidebar.php';
                             
                             $res_all = mysqli_query($conn, $sql_all);
                             while($row = mysqli_fetch_assoc($res_all)) {
+                                // Terapkan Konversi Pintar pada Total Stok
+                                $stok_konv = konversiPintar($row['stok'], $row['satuan']);
                             ?>
                             <tr>
                                 <td class="text-center"><?= $no++; ?></td>
                                 <td><span class="badge badge-info"><?= $row['nama_kategori']; ?></span></td>
                                 <td><b><?= $row['nama_barang']; ?></b></td>
                                 <td class="text-center text-bold text-success" style="font-size: 15px;">
-                                    <?= floatval($row['stok']) . " " . $row['satuan']; ?>
+                                    <?= $stok_konv['qty'] . " " . $stok_konv['satuan']; ?>
                                 </td>
                                 <td class="text-center">
                                     <a href="kartu_stok.php?id_barang=<?= $row['id_barang']; ?>" class="btn btn-sm btn-info">
@@ -101,7 +126,10 @@ include 'views/layout/sidebar.php';
             <?php } else { 
                 // TAMPILAN 2: DETAIL MUTASI BARANG TERPILIH
                 $info = mysqli_fetch_assoc(mysqli_query($conn, "SELECT nama_barang, satuan, stok FROM tbl_barang WHERE id_barang = '$id_barang_pilih'"));
-                $satuan = $info['satuan']; // Menyimpan satuan ke variabel untuk dipanggil di tabel
+                $satuan = $info['satuan']; 
+                
+                // Terapkan Konversi Pintar pada Sisa Stok Header
+                $info_stok_konv = konversiPintar($info['stok'], $satuan);
             ?>
             <div class="card card-success card-outline">
                 <div class="card-header">
@@ -115,7 +143,9 @@ include 'views/layout/sidebar.php';
                 <div class="card-body p-0">
                     <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
                         <h5 class="m-0">Sisa Stok di Gudang:</h5>
-                        <span class="badge badge-success" style="font-size: 18px;"><?= floatval($info['stok']) . " " . $satuan; ?></span>
+                        <span class="badge badge-success" style="font-size: 18px;">
+                            <?= $info_stok_konv['qty'] . " " . $info_stok_konv['satuan']; ?>
+                        </span>
                     </div>
                     <table class="table table-bordered table-striped text-sm m-0">
                         <thead class="bg-light text-center">
@@ -149,19 +179,25 @@ include 'views/layout/sidebar.php';
                                         $saldo_berjalan -= $qty_out;
                                         $badge = "<span class='badge badge-danger px-2'>OUT <i class='fas fa-arrow-up'></i></span>";
                                     }
+
+                                    // Terapkan Konversi Pintar pada setiap pergerakan dan saldo
+                                    $in_konv = konversiPintar($qty_in, $satuan);
+                                    $out_konv = konversiPintar($qty_out, $satuan);
+                                    $saldo_konv = konversiPintar($saldo_berjalan, $satuan);
                             ?>
                             <tr>
-                                <td class="text-center"><?= date('d/m/Y', strtotime($row['tanggal'])); ?></td>
-                                <td class="text-center"><?= $badge; ?></td>
-                                <td><?= $row['keterangan']; ?></td>
-                                <td class="text-right text-success text-bold">
-                                    <?= $qty_in > 0 ? floatval($qty_in) . " <small class='text-muted'>$satuan</small>" : '-'; ?>
+                                <td class="text-center align-middle"><?= date('d/m/Y', strtotime($row['tanggal'])); ?></td>
+                                <td class="text-center align-middle"><?= $badge; ?></td>
+                                <td class="align-middle"><?= $row['keterangan']; ?></td>
+                                
+                                <td class="text-right text-success text-bold align-middle">
+                                    <?= $qty_in > 0 ? $in_konv['qty'] . " <small class='text-muted'>{$in_konv['satuan']}</small>" : '-'; ?>
                                 </td>
-                                <td class="text-right text-danger text-bold">
-                                    <?= $qty_out > 0 ? floatval($qty_out) . " <small class='text-muted'>$satuan</small>" : '-'; ?>
+                                <td class="text-right text-danger text-bold align-middle">
+                                    <?= $qty_out > 0 ? $out_konv['qty'] . " <small class='text-muted'>{$out_konv['satuan']}</small>" : '-'; ?>
                                 </td>
-                                <td class="text-right text-primary text-bold">
-                                    <?= floatval($saldo_berjalan) . " <small class='text-muted'>$satuan</small>"; ?>
+                                <td class="text-right text-primary text-bold align-middle">
+                                    <?= $saldo_konv['qty'] . " <small class='text-muted'>{$saldo_konv['satuan']}</small>"; ?>
                                 </td>
                             </tr>
                             <?php 

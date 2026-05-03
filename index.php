@@ -1,5 +1,14 @@
-<?php
-session_start();
+<?php 
+// Pengecekan session yang aman
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if($_SESSION['status'] != "login"){
+    header("location:login.php?pesan=belum_login");
+    exit;
+}
+
 require_once 'config/database.php';
 
 // Memanggil Header & Sidebar

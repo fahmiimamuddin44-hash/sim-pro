@@ -8,6 +8,7 @@ if (isset($_POST['konfirmasi_nuklir'])) {
     mysqli_query($conn, "SET FOREIGN_KEY_CHECKS = 0");
 
     // DAFTAR SEMUA TABEL (Master + Transaksi)
+    // tbl_users sengaja tidak dimasukkan agar akun login tidak terhapus
     $tables = [
         // Tabel Transaksi & Stok
         'tbl_produksi',
@@ -16,13 +17,16 @@ if (isset($_POST['konfirmasi_nuklir'])) {
         'tbl_penerimaan',
         'tbl_po',
         'tbl_po_detail',
+        'tbl_penjualan',          // <-- Ditambahkan
+        'tbl_penjualan_detail',   // <-- Ditambahkan
         
         // Tabel Master (Hati-hati, ini akan menghapus semua inputan awal)
         'tbl_barang',
         'tbl_bom',
         'tbl_supplier',
         'tbl_pelanggan',
-        'tbl_kategori' // Jika ada tabel kategori
+        'tbl_kategori',
+        'tbl_produk_harga'        // <-- Ditambahkan
     ];
 
     foreach ($tables as $table) {
@@ -60,16 +64,16 @@ if (isset($_POST['konfirmasi_nuklir'])) {
                         <h5><i class="icon fas fa-ban"></i> PERINGATAN TOTAL!</h5>
                         Tindakan ini akan menghapus **SEMUA DATA** tanpa terkecuali:
                         <ul class="text-left d-inline-block mt-2">
-                            <li>Semua Master Barang & Bahan Baku</li>
+                            <li>Semua Master Barang, Harga & Bahan Baku</li>
                             <li>Semua Resep (BOM)</li>
                             <li>Semua Supplier & Pelanggan</li>
-                            <li>Semua Riwayat Stok & Produksi</li>
+                            <li>Semua Riwayat Stok, Pembelian (PO), Produksi & Penjualan</li>
                         </ul>
                     </div>
                     
-                    <p class="lead">Setelah tombol ditekan, aplikasi akan menjadi <strong>KOSONG MELONGPONG</strong> seperti baru.</p>
+                    <p class="lead">Setelah tombol ditekan, aplikasi akan menjadi <strong>KOSONG MELONGPONG</strong> seperti baru (kecuali akun User/Admin).</p>
                     
-                    <form action="" method="POST" onsubmit="return confirm('APAKAH ANDA YAKIN? Master barang dan resep juga akan ikut terhapus!')">
+                    <form action="" method="POST" onsubmit="return confirm('APAKAH ANDA YAKIN? Master barang, resep, dan transaksi penjualan juga akan ikut terhapus!')">
                         <button type="submit" name="konfirmasi_nuklir" class="btn btn-danger btn-block btn-lg">
                             <i class="fas fa-skull-crossbones"></i> SAYA MENGERTI, RESET TOTAL SEKARANG
                         </button>

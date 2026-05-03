@@ -129,7 +129,7 @@ include 'views/layout/sidebar.php';
                                 </div>
                                 <div class="form-group">
                                     <label>Jumlah Pesan (Qty)</label>
-                                    <input type="number" step="0.01" name="qty_pesan" class="form-control" placeholder="Contoh: 100" required>
+                                    <input type="number" step="0.01" name="qty_pesan" class="form-control" placeholder="Contoh: 1000" required>
                                 </div>
                             </div>
                             <div class="card-footer">
@@ -166,12 +166,32 @@ include 'views/layout/sidebar.php';
                                     
                                     if(mysqli_num_rows($res_detail) > 0) {
                                         while($dt = mysqli_fetch_assoc($res_detail)) {
+                                            
+                                            // ==========================================
+                                            // LOGIKA KONVERSI PINTAR
+                                            // ==========================================
+                                            $qty_tampil = floatval($dt['qty_pesan']);
+                                            $satuan_tampil = $dt['satuan'];
+                                            $satuan_lower = strtolower(trim($satuan_tampil)); // Mengubah ke huruf kecil agar mudah dicek
+
+                                            // Konversi Gram ke Kg
+                                            if (($satuan_lower == 'gram' || $satuan_lower == 'gr' || $satuan_lower == 'g') && $qty_tampil >= 1000) {
+                                                $qty_tampil = $qty_tampil / 1000;
+                                                $satuan_tampil = 'Kg';
+                                            } 
+                                            // Konversi Ml ke Liter
+                                            elseif (($satuan_lower == 'ml' || $satuan_lower == 'milliliter') && $qty_tampil >= 1000) {
+                                                $qty_tampil = $qty_tampil / 1000;
+                                                $satuan_tampil = 'Liter';
+                                            }
+                                            // ==========================================
+
                                     ?>
                                     <tr>
                                         <td class="text-center"><?= $no++; ?></td>
                                         <td><b><?= $dt['nama_barang']; ?></b></td>
-                                        <td class="text-center text-bold text-success"><?= floatval($dt['qty_pesan']); ?></td>
-                                        <td class="text-center"><?= $dt['satuan']; ?></td>
+                                        <td class="text-center text-bold text-success"><?= $qty_tampil; ?></td>
+                                        <td class="text-center"><span class="badge badge-info"><?= $satuan_tampil; ?></span></td>
                                         
                                         <?php if ($po['status_po'] == 'Pending') { ?>
                                         <td class="text-center">

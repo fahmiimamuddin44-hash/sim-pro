@@ -20,10 +20,26 @@
     </ul>
 
     <ul class="navbar-nav ml-auto">
-      <li class="nav-item">
-        <a class="nav-link" href="logout.php" role="button">
-          <i class="fas fa-sign-out-alt"></i> Logout
+      
+      <li class="nav-item dropdown user-menu">
+        <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">
+          <img src="https://ui-avatars.com/api/?name=<?= urlencode($_SESSION['nama_lengkap']); ?>&background=0D8ABC&color=fff" class="user-image img-circle elevation-2" alt="User Image">
+          <span class="d-none d-md-inline"><?= $_SESSION['nama_lengkap']; ?></span>
         </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+          <li class="user-header bg-primary">
+            <img src="https://ui-avatars.com/api/?name=<?= urlencode($_SESSION['nama_lengkap']); ?>&background=fff&color=0D8ABC" class="img-circle elevation-2" alt="User Image">
+            <p>
+              <?= $_SESSION['nama_lengkap']; ?>
+              <small>Role: <?= ucfirst($_SESSION['role']); ?></small>
+            </p>
+          </li>
+          <li class="user-footer">
+            <a href="profile.php" class="btn btn-default btn-flat"><i class="fas fa-user"></i> Profile</a>
+            <a href="logout.php" class="btn btn-danger btn-flat float-right" onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?');"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </li>
+        </ul>
       </li>
+
     </ul>
   </nav>

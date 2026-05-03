@@ -101,14 +101,35 @@ include 'views/layout/sidebar.php';
                                     $status_label = "<span class='badge badge-success px-2 py-1'><i class='fas fa-check-circle'></i> Aman</span>";
                                     $text_color = "text-success text-bold";
                                 }
+
+                                // ==========================================
+                                // LOGIKA KONVERSI PINTAR UNTUK TAMPILAN STOK GUDANG
+                                // ==========================================
+                                $stok_tampil = floatval($row['stok_sisa']);
+                                $satuan_tampil = $row['satuan'];
+                                $satuan_lower = strtolower(trim($satuan_tampil)); 
+
+                                // Konversi Gram ke Kg
+                                if (($satuan_lower == 'gram' || $satuan_lower == 'gr' || $satuan_lower == 'g') && $stok_tampil >= 1000) {
+                                    $stok_tampil = $stok_tampil / 1000;
+                                    $satuan_tampil = 'Kg';
+                                } 
+                                // Konversi Ml ke Liter
+                                elseif (($satuan_lower == 'ml' || $satuan_lower == 'milliliter') && $stok_tampil >= 1000) {
+                                    $stok_tampil = $stok_tampil / 1000;
+                                    $satuan_tampil = 'Liter';
+                                }
+                                // ==========================================
                             ?>
                             <tr>
                                 <td class="text-center"><?= $no++; ?></td>
                                 <td><span class="badge badge-info"><?= $row['nama_kategori']; ?></span></td>
                                 <td><b><?= $row['nama_barang']; ?></b> <br> <small class="text-muted">Batch ID: #INV-<?= $row['id_inventory']; ?></small></td>
+                                
                                 <td class="text-center text-bold text-primary" style="font-size: 15px;">
-                                    <?= floatval($row['stok_sisa']) . " <small class='text-muted'>{$row['satuan']}</small>"; ?>
+                                    <?= $stok_tampil . " <small class='text-muted'>{$satuan_tampil}</small>"; ?>
                                 </td>
+                                
                                 <td class="text-center <?= $text_color; ?>">
                                     <?= date('d/m/Y', strtotime($row['expired_date'])); ?>
                                 </td>

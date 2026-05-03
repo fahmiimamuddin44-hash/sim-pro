@@ -112,11 +112,31 @@ if (!$po) {
             
             if(mysqli_num_rows($res_detail) > 0) {
                 while($dt = mysqli_fetch_assoc($res_detail)) {
+                    
+                    // ==========================================
+                    // LOGIKA KONVERSI PINTAR UNTUK CETAK
+                    // ==========================================
+                    $qty_tampil = floatval($dt['qty_pesan']);
+                    $satuan_tampil = $dt['satuan'];
+                    $satuan_lower = strtolower(trim($satuan_tampil)); 
+
+                    // Konversi Gram ke Kg
+                    if (($satuan_lower == 'gram' || $satuan_lower == 'gr' || $satuan_lower == 'g') && $qty_tampil >= 1000) {
+                        $qty_tampil = $qty_tampil / 1000;
+                        $satuan_tampil = 'Kg';
+                    } 
+                    // Konversi Ml ke Liter
+                    elseif (($satuan_lower == 'ml' || $satuan_lower == 'milliliter') && $qty_tampil >= 1000) {
+                        $qty_tampil = $qty_tampil / 1000;
+                        $satuan_tampil = 'Liter';
+                    }
+                    // ==========================================
+
                     echo "<tr>
                             <td class='text-center'>{$no}</td>
                             <td>{$dt['nama_barang']}</td>
-                            <td class='text-center'><b>" . floatval($dt['qty_pesan']) . "</b></td>
-                            <td class='text-center'>{$dt['satuan']}</td>
+                            <td class='text-center'><b>{$qty_tampil}</b></td>
+                            <td class='text-center'>{$satuan_tampil}</td>
                           </tr>";
                     $no++;
                 }

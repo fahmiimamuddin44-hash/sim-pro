@@ -149,8 +149,19 @@
                         </li>
                     </ul>
                 </li>
-                </ul> 
 
+                <li class="nav-header">PENGATURAN SISTEM</li>
+                <li class="nav-item">
+                    <a href="pengaturan.php" class="nav-link">
+                        <i class="nav-icon fas fa-cogs"></i>
+                        <p>
+                            Pengaturan
+                            <span class="badge badge-info right">Baru</span>
+                        </p>
+                    </a>
+                </li>
+            </ul> 
+            
             <ul class="nav nav-pills nav-sidebar flex-column mt-4" style="padding-right: 15px;">
                 <li class="nav-item">
                     <a href="kosongkan_data.php" class="nav-link bg-danger text-center" onclick="return confirm('PERINGATAN! Yakin ingin mengosongkan SELURUH DATA SISTEM?');">
